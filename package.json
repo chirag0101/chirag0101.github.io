@@ -1,0 +1,11 @@
+{
+  "name": "chirag-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static portfolio site for Chirag Suryawanshi. No build step.",
+  "engines": { "node": "26.x" },
+  "scripts": {
+    "dev": "node serve.mjs",
+    "start": "node serve.mjs"
+  }
+}

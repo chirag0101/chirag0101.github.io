@@ -157,19 +157,81 @@
   }
 
   /* ---------- Contact ---------- */
+  function field(id, label, control) {
+    return h("div", { class: "field" }, h("label", { for: id }, label), control);
+  }
+  /** Contact form: POSTs JSON to the endpoint set in content.js (Web3Forms / Formspree). */
+  function contactForm() {
+    var F = S.contact.form || {};
+    if (!F.endpoint) {
+      return h("p", { class: "form-note" }, h("mark", { class: "todo" }, "[TODO: set contact.form.endpoint in content.js to enable the contact form]"));
+    }
+    var status = h("p", { class: "form-status", role: "status", "aria-live": "polite" });
+    var send = h("button", { class: "btn primary send", type: "submit" }, "Send message →");
+    // Honeypots: real people never see or fill these. Bots do.
+    var trap1 = h("input", { type: "text", name: "botcheck", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+    var trap2 = h("input", { type: "text", name: "_gotcha", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+    var form = h("form", { class: "contact-form", novalidate: "", "aria-label": "Contact form" },
+      h("div", { class: "form-bar", "aria-hidden": "true" },
+        h("span", { class: "traffic" }, h("i"), h("i"), h("i")),
+        h("span", { class: "form-title" }, "~/contact — new message")),
+      h("div", { class: "form-body" },
+        h("div", { class: "field-pair" },
+          field("cf-name", "Name", h("input", { id: "cf-name", name: "name", type: "text", required: "", autocomplete: "name", maxlength: "100", placeholder: "Your name" })),
+          field("cf-email", "Email", h("input", { id: "cf-email", name: "email", type: "email", required: "", autocomplete: "email", maxlength: "150", placeholder: "you@company.com" }))),
+        field("cf-subject", "Subject (optional)", h("input", { id: "cf-subject", name: "subject", type: "text", autocomplete: "off", maxlength: "150", placeholder: "Backend engineer role at …" })),
+        field("cf-msg", "Message", h("textarea", { id: "cf-msg", name: "message", rows: "6", required: "", maxlength: "3000", placeholder: "Tell me about the role or project…" })),
+        h("div", { class: "trap", "aria-hidden": "true" }, trap1, trap2),
+        h("div", { class: "form-row" }, send, status)));
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      status.className = "form-status";
+      var name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
+      if (trap1.value || trap2.value) { status.textContent = "Thanks! Your message was sent."; return; } // silently drop bots
+      if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.className = "form-status err";
+        status.textContent = "Please fill in your name, a valid email and a message.";
+        return;
+      }
+      var subject = form.subject.value.trim() || F.subject || "New message from your portfolio";
+      var body = { name: name, email: email, message: message, subject: subject };
+      if (F.accessKey) body.access_key = F.accessKey;
+      send.disabled = true; status.textContent = "Sending…";
+      fetch(F.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(body),
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.ok && d.success !== false) {
+            form.reset(); status.className = "form-status ok";
+            status.textContent = "Thanks! Your message was sent. I'll reply to " + email + ".";
+          } else { throw new Error(d.message || "Request failed"); }
+        });
+      }).catch(function () {
+        status.className = "form-status err";
+        status.textContent = "Could not send. Please email me directly at " + P.email + ".";
+      }).then(function () { send.disabled = false; });
+    });
+    return form;
+  }
   function contact() {
     var C = S.contact;
     return section("contact", "05", "Contact",
       h("div", { class: "contact" },
-        h("p", { class: "big" }, C.heading),
-        h("p", null, C.text),
-        h("div", { class: "cta" },
-          h("a", { class: "btn primary", href: "mailto:" + P.email + "?subject=" + encodeURIComponent("Opportunity for Chirag") }, "Email " + P.email),
-          h("a", { class: "btn", href: P.resume, download: "" }, "Download resume")),
-        h("ul", { class: "links" },
-          h("li", null, ext(P.linkedin, "LinkedIn")),
-          h("li", null, ext(P.github, "GitHub")),
-          h("li", null, P.location))));
+        h("div", { class: "contact-info" },
+          h("p", { class: "big" }, C.heading),
+          h("p", null, C.text),
+          h("div", { class: "cta" },
+            h("a", { class: "btn primary", href: "mailto:" + P.email + "?subject=" + encodeURIComponent("Opportunity for Chirag") }, "Email me"),
+            h("a", { class: "btn", href: P.resume, download: "" }, "Download resume")),
+          h("dl", { class: "contact-rows" },
+            h("div", null, h("dt", null, "email"), h("dd", null, h("a", { href: "mailto:" + P.email }, P.email))),
+            h("div", null, h("dt", null, "linkedin"), h("dd", null, ext(P.linkedin, "chirag-s-1784ab202"))),
+            h("div", null, h("dt", null, "github"), h("dd", null, ext(P.github, "chirag0101"))),
+            h("div", null, h("dt", null, "location"), h("dd", null, P.location)))),
+        contactForm()));
   }
 
   var main = document.getElementById("main");

@@ -19,22 +19,30 @@ Static site: plain HTML, CSS and JS. No build step, no dependencies, no network 
 | `assets/` | favicon, social preview (`og.png`), resume PDF |
 | `robots.txt`, `sitemap.xml` | SEO |
 
-## Run locally
-Open `index.html` in a browser, or serve it:
+## Run locally (Node 26.x)
+`package.json` pins `"engines": {"node": "26.x"}` and `.nvmrc` says `26`.
 ```bash
-python3 -m http.server 8000   # then visit http://localhost:8000
+nvm use          # picks Node 26 from .nvmrc
+npm run dev      # tiny built-in server (serve.mjs, no dependencies) at http://localhost:3000
 ```
+You can also just open `index.html` directly.
 
 ## Edit
 1. Open `content.js`. Any leftover `[TODO ...]` text shows highlighted yellow on the page so it cannot ship by accident (there are none right now). Optional additions are in `TODO.md`.
 2. Replace `assets/Chirag_Suryawanshi_Resume.pdf` when your resume changes.
 3. If your URL changes, update it in `index.html` (canonical, og:url, og:image, twitter:image, JSON-LD), `robots.txt`, `sitemap.xml` and `content.js`.
 
+## Contact form
+The form posts JSON to the endpoint in `contact.form` in `content.js`, with a honeypot against bots. It is already set to your Web3Forms key. If you clear the endpoint, the page shows a yellow reminder instead of a broken form.
+- **Web3Forms:** `endpoint: "https://api.web3forms.com/submit"` and your `accessKey` (public by design; restrict its allowed domain in the Web3Forms dashboard).
+- **Formspree:** `endpoint: "https://formspree.io/f/<form-id>"`, leave `accessKey` empty.
+
 ## Deploy to Vercel
 1. Push the `portfolio` folder contents to a GitHub repo (the repo root should contain `index.html`).
 2. On vercel.com choose **Add New → Project**, import the repo.
 3. Framework preset: **Other**. Build command: none. Output directory: leave empty (root).
-4. Deploy. Later pushes redeploy automatically.
+4. Vercel reads `engines.node` (`26.x`) from `package.json`, so no dashboard setting is needed. Node 26 is supported on Vercel.
+5. Deploy. Later pushes redeploy automatically.
 
 GitHub Pages also works: Settings → Pages → deploy from `main`, root folder.
 

@@ -14,7 +14,7 @@ window.SITE = {
     name: "Chirag Suryawanshi",
     role: "Software Engineer",
     company: "Iris Regtech Solutions Ltd.",
-    location: "Kalyan, Mumbai, India",
+    location: "Mumbai, India",
     email: "chirags0104@gmail.com",
     github: "https://github.com/chirag0101",
     linkedin: "https://www.linkedin.com/in/chirag-s-1784ab202",
@@ -160,5 +160,15 @@ window.SITE = {
   contact: {
     heading: "Let's talk.",
     text: "Open to backend-heavy and full-stack Java / Spring Boot roles. Email is the fastest way to reach me.",
+
+    // Contact form. Works with Web3Forms or Formspree; both are plain POST endpoints.
+    //   Web3Forms: endpoint "https://api.web3forms.com/submit" + your access key (it is a public key by design).
+    //   Formspree: endpoint "https://formspree.io/f/<your-form-id>" and leave accessKey empty.
+    // While endpoint is empty, the page shows a yellow reminder instead of a form that cannot send.
+    form: {
+      endpoint: "https://api.web3forms.com/submit",
+      accessKey: "06004c1c-98a4-4dad-a419-23ad2ed46c86",
+      subject: "New message from your portfolio",
+    },
   },
 };

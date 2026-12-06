@@ -1,4 +1,6 @@
-# What is still missing (all optional)
+# What is still missing
+
+# Optional
 
 The site now has **no `[TODO]` text on the page**. Everything on it comes from your resume (the Claude doc and the PDF). I did not invent anything to fill gaps. These facts would make it stronger if you can supply them; add them in `content.js`.
 
